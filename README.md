@@ -1,4 +1,4 @@
-# audio_ft
+# TTS Finetuning with Qwen3
 
 Finetune [Qwen3-TTS-12Hz-1.7B-Base](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base) on a custom single-speaker TTS dataset via HuggingFace [Accelerate](https://huggingface.co/docs/accelerate), with full training metrics + checkpoint artifacts logged to [Weights & Biases](https://wandb.ai).
 
