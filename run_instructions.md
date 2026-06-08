@@ -14,7 +14,7 @@ uv run download_artifact.py \
 1. Copy the artifact directory to root
 ```
 mkdir audio;
-cp -r artifacts/rupert_sheldrake_tts_dataset:v2/audio/ .
+cp -r artifacts/rupert_sheldrake_tts_dataset:v2/audio/ ./audio/
 ```
 ## Perform Full Finetuning
 ```
