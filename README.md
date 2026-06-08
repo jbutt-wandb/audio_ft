@@ -19,7 +19,7 @@ cp .env_example .env   # then fill in WANDB_API_KEY, WANDB_ENTITY, WANDB_PROJECT
 
 ## Processes
 
-The end-to-end workflow is captured in [`run_instructions.md`](./run_instructions.md). The four steps:
+The end-to-end workflow is captured in [`run_instructions.md`](./run_instructions.md).
 
 ### 1. Load env vars
 Every fresh shell, before invoking anything that hits W&B or HF:
@@ -39,7 +39,7 @@ uv run download_artifact.py \
 The training script expects `audio/` to live at the repo root so the relative paths inside `train_with_codes.jsonl` resolve:
 ```bash
 mkdir audio
-cp -r artifacts/rupert_sheldrake_tts_dataset:v2/audio/ .
+cp -r artifacts/rupert_sheldrake_tts_dataset:v2/audio/ ./audio/
 ```
 
 ### 4. Full finetune
@@ -63,17 +63,24 @@ See [`qwen3_tts_finetuning/README.md`](./qwen3_tts_finetuning/README.md) for ful
 ### 5. Compare base model vs. finetuned model
 Open and run [`compare_inference.ipynb`](./compare_inference.ipynb) — generates a sample utterance from both the base model and the finetuned checkpoint for side-by-side listening.
 
+### 6. Log a per-checkpoint audio comparison table back to the W&B run
+Open and run [`log_checkpoint_WBtable_and_resume_runs.ipynb`](./log_checkpoint_WBtable_and_resume_runs.ipynb) — set `RUN_NAME` to a finetuning run you've already completed, then the notebook:
+1. Resolves the W&B run by name and enumerates every model checkpoint artifact it produced (one per saved epoch).
+2. Generates the same held-out prompts from the base model **once**, then from each checkpoint in turn.
+3. [Resumes that same W&B run](https://docs.wandb.ai/models/runs/resuming) (`wandb.init(id=..., resume="must")`) and logs a `wandb.Table` with embedded `wandb.Audio` cells (`reference / base / checkpoint`), so you can hear how the voice evolves across epochs alongside the training metrics.
+
 ## Repo layout
 
 ```
 audio_ft/
-├── .env_example                        # required env vars (W&B + HF)
-├── pyproject.toml                      # uv-managed deps
-├── download_artifact.py                # pull dataset artifact from W&B
-├── run_instructions.md                 # canonical run recipe
-├── compare_inference.ipynb             # base vs. finetuned A/B
-└── qwen3_tts_finetuning/               # training scripts (from QwenLM/Qwen3-TTS)
-    ├── README.md                       # full training docs
-    ├── dataset.py                      # PyTorch Dataset + collate_fn
-    └── sft_12hz.py                     # Accelerate-driven SFT loop with W&B logging
+├── .env_example                                 # required env vars (W&B + HF)
+├── pyproject.toml                               # uv-managed deps
+├── download_artifact.py                         # pull dataset artifact from W&B
+├── run_instructions.md                          # canonical run recipe
+├── compare_inference.ipynb                      # base vs. finetuned A/B
+├── log_checkpoint_WBtable_and_resume_runs.ipynb # per-epoch audio table, logged back to the W&B run
+└── qwen3_tts_finetuning/                        # training scripts (from QwenLM/Qwen3-TTS)
+    ├── README.md                                # full training docs
+    ├── dataset.py                               # PyTorch Dataset + collate_fn
+    └── sft_12hz.py                              # Accelerate-driven SFT loop with W&B logging
 ```
